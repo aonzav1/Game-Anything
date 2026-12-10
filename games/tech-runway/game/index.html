@@ -20,7 +20,7 @@
         <p class="subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p>
       </div>
       <div class="hud-right">
-        <button id="ledger-btn" class="ga-button compact-btn" type="button" data-ga-ui="ledger" data-i18n="ledger.btn">งบ</button>
+        <button id="ledger-btn" class="ga-button compact-btn" type="button" data-ga-ui="ledger"><svg class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span data-i18n="ledger.btn">งบ</span></button>
         <button id="sound" class="ga-button compact-btn" type="button" data-ga-ui="sound" aria-label="Sound"></button>
         <a id="lang-btn" class="ga-button compact-btn" data-ga-locale-switch href="?lang=en" data-i18n="lang.switch">EN</a>
         <button id="pause" class="ga-button compact-btn" type="button" data-ga-ui="pause"></button>
@@ -32,7 +32,7 @@
   <section id="meters" data-ga-hud="status">
     <div class="meter ga-hud" id="m-cash" data-ga-meter="cash" data-ga-min="0" data-ga-max="25" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok">
       <div class="meter-head">
-        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.cash">เงินสด</span>
+        <span class="meter-left"><svg class="meter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2 0 0 1 5 0c0 1.5-5 1.5-5 3.5a2.5 2 0 0 0 5 0"/></svg><span class="meter-lbl" data-ga-meter-label data-i18n="meter.cash">เงินสด</span></span>
         <strong class="meter-val" id="v-cash">6.40M</strong>
       </div>
       <div class="meter-sub" id="s-cash"></div>
@@ -41,7 +41,7 @@
 
     <div class="meter ga-hud" id="m-qrr" data-ga-meter="qrr" data-ga-min="0" data-ga-max="12">
       <div class="meter-head">
-        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.qrr">รายได้ประจำ</span>
+        <span class="meter-left"><svg class="meter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span class="meter-lbl" data-ga-meter-label data-i18n="meter.qrr">รายได้ประจำ</span></span>
         <strong class="meter-val" id="v-qrr">0.00M</strong>
       </div>
       <div class="meter-sub" id="s-qrr"></div>
@@ -49,7 +49,7 @@
 
     <div class="meter ga-hud" id="m-ai" data-ga-meter="aiReadiness" data-ga-min="0" data-ga-max="100">
       <div class="meter-head">
-        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.ai">พร้อม AI</span>
+        <span class="meter-left"><svg class="meter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span class="meter-lbl" data-ga-meter-label data-i18n="meter.ai">พร้อม AI</span></span>
         <strong class="meter-val" id="v-ai">10%</strong>
       </div>
       <div class="meter-sub" id="s-ai"></div>
@@ -57,7 +57,7 @@
 
     <div class="meter ga-hud" id="m-rep" data-ga-meter="reputation" data-ga-min="0" data-ga-max="100" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok">
       <div class="meter-head">
-        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.rep">ความน่าเชื่อถือ</span>
+        <span class="meter-left"><svg class="meter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9"/></svg><span class="meter-lbl" data-ga-meter-label data-i18n="meter.rep">ความน่าเชื่อถือ</span></span>
         <strong class="meter-val" id="v-rep">68</strong>
       </div>
       <div class="meter-sub" id="s-rep"></div>
@@ -66,7 +66,7 @@
 
     <div class="meter ga-hud" id="m-ready" data-ga-meter="readiness" data-ga-min="0" data-ga-max="100" data-ga-deadline="quarter" data-ga-due="21" data-ga-deadline-display="last-turn" data-ga-target="100" aria-describedby="hud-clock" data-ga-level="ok">
       <div class="meter-head">
-        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.readiness">ความพร้อม 2026</span>
+        <span class="meter-left"><svg class="meter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3v18"/><path d="M5 4h12l-2 4 2 4H5"/></svg><span class="meter-lbl" data-ga-meter-label data-i18n="meter.readiness">ความพร้อม 2026</span></span>
         <strong class="meter-val" id="v-ready">6/100</strong>
       </div>
       <div class="meter-sub" id="s-ready"></div>
@@ -101,19 +101,58 @@
       <h2 data-i18n="ledger.title">งบการเงินและสุขภาพทีม</h2>
       <button id="ledger-close" class="ga-button compact-btn" type="button" data-i18n="ledger.close">ปิดหน้าต่าง</button>
     </div>
+    <div class="ledger-tabs" role="tablist">
+      <button id="tab-ledger" class="ga-button compact-btn" type="button" data-tab="ledger" aria-pressed="true" data-i18n="tab.ledger">📊 งบ & สุขภาพ</button>
+      <button id="tab-portfolio" class="ga-button compact-btn" type="button" data-tab="portfolio" aria-pressed="false" data-i18n="tab.portfolio">🏢 งาน / ทีม / ทุน</button>
+      <button id="tab-logs" class="ga-button compact-btn" type="button" data-tab="logs" aria-pressed="false" data-i18n="tab.logs">📜 ประวัติเงิน & เหตุการณ์</button>
+    </div>
     <p id="l-news" class="ledger-story"></p>
     <p id="l-incident" class="cause-box"></p>
-    <div class="ledger-cols">
-      <div class="ledger-block">
-        <h3 data-i18n="ledger.costs">ค่าใช้จ่ายต่อไตรมาส</h3>
-        <ul id="l-costs" class="ledger-list"></ul>
+
+    <div id="pane-ledger">
+      <div class="ledger-cols">
+        <div class="ledger-block">
+          <h3 data-i18n="ledger.costs">ค่าใช้จ่ายต่อไตรมาส</h3>
+          <ul id="l-costs" class="ledger-list"></ul>
+        </div>
+        <div class="ledger-block">
+          <h3 data-i18n="ledger.pipeline">กระแสเงินสดรอเข้า</h3>
+          <ul id="l-pipeline" class="ledger-list"></ul>
+          <h3 data-i18n="ledger.teamHealth">สุขภาพทีมและเทคโนโลยี</h3>
+          <ul id="l-health" class="ledger-list"></ul>
+        </div>
       </div>
-      <div class="ledger-block">
-        <h3 data-i18n="ledger.pipeline">กระแสเงินสดรอเข้า</h3>
-        <ul id="l-pipeline" class="ledger-list"></ul>
-        <h3 data-i18n="ledger.teamHealth">สุขภาพทีมและเทคโนโลยี</h3>
-        <ul id="l-health" class="ledger-list"></ul>
+    </div>
+
+    <div id="pane-portfolio" hidden>
+      <div class="port-section">
+        <h3 id="p-team-head"></h3>
+        <div id="p-team" class="roster-grid"></div>
       </div>
+      <div class="port-section">
+        <h3 data-i18n="port.saasHead">🚀 ผลิตภัณฑ์ SaaS ของเรา</h3>
+        <div id="p-saas" class="port-card"></div>
+      </div>
+      <div class="ledger-cols">
+        <div class="port-section">
+          <h3 data-i18n="port.projHead">💼 งานโปรเจกต์ลูกค้า</h3>
+          <ul id="p-projects" class="port-list"></ul>
+        </div>
+        <div class="port-section">
+          <h3 data-i18n="port.grantHead">🏛️ ทุนรัฐที่ยื่นขอ</h3>
+          <ul id="p-grants" class="port-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-logs" hidden>
+      <div class="log-filters">
+        <button class="ga-button compact-btn" type="button" data-log-filter="all" aria-pressed="true" data-i18n="log.all">ทั้งหมด</button>
+        <button class="ga-button compact-btn" type="button" data-log-filter="in" aria-pressed="false" data-i18n="log.in">💰 เงินเข้า</button>
+        <button class="ga-button compact-btn" type="button" data-log-filter="out" aria-pressed="false" data-i18n="log.out">💸 เงินออก</button>
+        <button class="ga-button compact-btn" type="button" data-log-filter="event" aria-pressed="false" data-i18n="log.event">⚡ เหตุการณ์</button>
+      </div>
+      <ul id="l-logs" class="log-list"></ul>
     </div>
   </div>
 </section>

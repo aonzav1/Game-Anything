@@ -148,6 +148,19 @@
     return r2(0.58 + S.productLevel * 0.25 + aiBonus);
   }
 
+  function pushLog(S, type, kind, amount, meta) {
+    S.logs.push({
+      q: Math.min(S.quarter, S.quarters),
+      year: S.year,
+      qOfYear: S.qOfYear,
+      type,
+      kind,
+      amount: amount === null || amount === undefined ? null : r2(amount),
+      meta: meta || {},
+    });
+    if (S.logs.length > 80) S.logs.shift();
+  }
+
   function fresh(t, difficulty) {
     const cfg = LADDER[difficulty] ?? LADDER[1];
     const schedule = buildSchedule(t, cfg);
@@ -185,6 +198,8 @@
       lastPnl: null,
       lastAction: null,
       events: [],
+      logs: [],
+      portfolio: { projects: [], grants: [] },
       history: [{ q: 0, cash: cfg.startCash, qrr: 0, burn: 1.52, ai: 10, rep: 68, morale: 74 }],
       stats: {
         projects: 0, builds: 0, grants: 0, grantsPassed: 0, grantsFailed: 0,
@@ -235,6 +250,10 @@
       S.morale = clamp(S.morale - 4, 0, 100); // client deadline crunch
       S.stats.projects += 1;
       S.stats.revProject = r2(S.stats.revProject + deposit);
+      const nameIdx = (S.stats.projects - 1) % 6;
+      S.portfolio.projects.push({ nameIdx, q: S.quarter, year: S.year, qOfYear: S.qOfYear, fee, deposit, milestone, status: 'active' });
+      if (S.portfolio.projects.length > 8) S.portfolio.projects.shift();
+      pushLog(S, 'in', 'project-dep', deposit, { nameIdx });
       S.events.push({ kind: 'project', deposit, milestone });
     } else if (id === 'build-product') {
       S.cash = r2(S.cash - 0.35);
@@ -245,6 +264,7 @@
       S.techDebt = clamp(S.techDebt + 5 + slop, 0, 100);
       S.morale = clamp(S.morale + 3, 0, 100);
       S.stats.builds += 1;
+      pushLog(S, 'out', 'build-cost', -0.35, { nextV: Math.min(4, S.productLevel + 1) });
       if (S.productProgress >= 2.0 && S.productLevel < 4) {
         S.productLevel += 1;
         S.productProgress = S.productLevel >= 4 ? 0 : clamp(r2(S.productProgress - 2.0), 0, 1.99);
@@ -252,6 +272,7 @@
         S.qrr = r2(S.qrr + boost);
         S.reputation = clamp(S.reputation + 5, 0, 100); // launching real product builds reputation
         S.morale = clamp(S.morale + 5, 0, 100);
+        pushLog(S, 'event', 'product-up', null, { level: S.productLevel, boost });
         S.events.push({ kind: 'product-up', level: S.productLevel, boost });
       } else {
         S.events.push({ kind: 'build', progress: S.productProgress });
@@ -259,8 +280,12 @@
     } else if (id === 'apply-grant') {
       const amount = r2(3.0 + (ev.grantBonus || 0));
       S.cash = r2(S.cash - 0.35);
-      S.activeGrant = { quartersLeft: 2, amount };
       S.stats.grants += 1;
+      const nameIdx = (S.stats.grants - 1) % 4;
+      S.activeGrant = { quartersLeft: 2, amount, nameIdx };
+      S.portfolio.grants.push({ nameIdx, q: S.quarter, year: S.year, qOfYear: S.qOfYear, amount, quartersLeft: 2, status: 'pending' });
+      if (S.portfolio.grants.length > 6) S.portfolio.grants.shift();
+      pushLog(S, 'out', 'grant-file', -0.35, { nameIdx, amount });
       S.events.push({ kind: 'grant-filed', amount });
     } else if (id === 'adopt-ai') {
       S.cash = r2(S.cash - 0.80);
@@ -268,6 +293,7 @@
       S.techDebt = clamp(S.techDebt - 4, 0, 100);
       S.morale = clamp(S.morale + 4, 0, 100); // devs excited by modern AI tooling
       S.stats.aiUpgrades += 1;
+      pushLog(S, 'out', 'ai-cost', -0.80, { ai: S.aiReadiness });
       S.events.push({ kind: 'ai', aiReadiness: S.aiReadiness });
     } else if (id === 'focus-sales') {
       const boost = salesBoostOf(S);
@@ -275,11 +301,13 @@
       S.qrr = r2(S.qrr + boost);
       S.salesShield = true;
       S.stats.sales += 1;
+      pushLog(S, 'out', 'sales-cost', -0.55, { boost });
       S.events.push({ kind: 'sales', boost });
     } else {
       S.techDebt = clamp(S.techDebt - 10, 0, 100);
       S.morale = clamp(S.morale + 10, 0, 100); // team rest & code cleanup
       S.stats.rests += 1;
+      pushLog(S, 'event', 'hold-ops', null, { morale: S.morale });
       S.events.push({ kind: 'hold' });
     }
     S.stats.minCash = Math.min(S.stats.minCash, S.cash);
@@ -342,22 +370,37 @@
     }
 
     S.incident = incident;
-    if (incident !== 'none') S.events.push({ kind: 'incident', incident });
+    if (incident !== 'none') {
+      S.events.push({ kind: 'incident', incident });
+      pushLog(S, 'event', 'incident', incident === 'ai-slop-bug' ? -0.40 : null, { inc: incident });
+    }
+
+    for (const pr of S.portfolio.projects) {
+      if (pr.status === 'active' || pr.status === 'delayed') {
+        pr.status = incident === 'ar-delay' ? 'delayed' : 'done';
+      }
+    }
 
     let grantCollected = 0;
     let grantAuditFailed = false;
     if (S.activeGrant) {
       S.activeGrant.quartersLeft -= 1;
+      const latestGrant = S.portfolio.grants[S.portfolio.grants.length - 1];
+      if (latestGrant && latestGrant.status === 'pending') latestGrant.quartersLeft = Math.max(0, S.activeGrant.quartersLeft);
       if (S.activeGrant.quartersLeft <= 0) {
         if (S.reputation >= 45 && S.techDebt < 70) {
           grantCollected = S.activeGrant.amount;
           S.reputation = clamp(S.reputation + 4, 0, 100);
           S.stats.grantsPassed += 1;
+          if (latestGrant) latestGrant.status = 'paid';
+          pushLog(S, 'in', 'grant-paid', grantCollected, { nameIdx: S.activeGrant.nameIdx ?? 0 });
           S.events.push({ kind: 'grant-paid', amount: grantCollected });
         } else {
           grantAuditFailed = true;
           S.reputation = clamp(S.reputation - 10, 0, 100);
           S.stats.grantsFailed += 1;
+          if (latestGrant) latestGrant.status = 'failed';
+          pushLog(S, 'event', 'grant-fail', null, { nameIdx: S.activeGrant.nameIdx ?? 0 });
           S.events.push({ kind: 'grant-failed' });
         }
         S.activeGrant = null;
@@ -371,6 +414,11 @@
     const costs = costBreakdown(S);
     const netCash = r2(arDueNow + grantCollected + saasIncome - costs.totalOut);
     S.cash = r2(S.cash + netCash);
+
+    if (arDueNow > 0) pushLog(S, 'in', 'project-ar', arDueNow, {});
+    if (saasIncome > 0) pushLog(S, 'in', 'saas-rev', saasIncome, { lvl: S.productLevel });
+    pushLog(S, 'out', 'q-burn', -costs.burn, { aiCompute: costs.aiCompute });
+    if (costs.interest > 0) pushLog(S, 'out', 'q-interest', -costs.interest, { debt: S.debt });
 
     S.stats.revProject = r2(S.stats.revProject + arDueNow);
     S.stats.revSaas = r2(S.stats.revSaas + saasIncome);
@@ -399,6 +447,7 @@
       S.morale = clamp(S.morale - 6, 0, 100);
       S.qrr = r2(S.qrr * 0.90);
       S.stats.outages += 1;
+      pushLog(S, 'event', 'outage', null, { td: S.techDebt });
       S.events.push({ kind: 'outage' });
     }
 
@@ -461,6 +510,7 @@
       S.morale = clamp(S.morale + 6, 0, 100);
       S.stats.hires += 1;
       S.stats.peakTeam = Math.max(S.stats.peakTeam, S.team);
+      pushLog(S, 'out', 'hire-cost', -0.45, { team: S.team });
       S.events.push({ kind: 'hire', team: S.team });
     } else if (id === 'trim-costs') {
       S.team = Math.max(2, S.team - 1);
@@ -469,11 +519,13 @@
       S.reputation = clamp(S.reputation - 6, 0, 100);
       S.morale = clamp(S.morale - 14, 0, 100);
       S.stats.layoffs += 1;
+      pushLog(S, 'out', 'trim-cost', -0.35, { team: S.team });
       S.events.push({ kind: 'trim', team: S.team });
     } else if (id === 'bridge-credit') {
       S.cash = r2(S.cash + 2.5);
       S.debt = r2(S.debt + 2.5);
       S.stats.credits += 1;
+      pushLog(S, 'in', 'loan-in', 2.5, { debt: S.debt });
       S.events.push({ kind: 'credit', debt: S.debt });
     } else if (id === 'repay-debt') {
       if (S.debt > 0 && S.cash >= 1.6) {
@@ -482,6 +534,7 @@
         S.debt = r2(S.debt - paid);
         S.techDebt = clamp(S.techDebt - 6, 0, 100);
         S.reputation = clamp(S.reputation + 1, 0, 100);
+        pushLog(S, 'out', 'repay-out', -paid, { debt: S.debt });
         S.events.push({ kind: 'repaid', paid });
       } else {
         S.cash = r2(S.cash - 0.20);
@@ -489,6 +542,7 @@
         S.morale = clamp(S.morale + 6, 0, 100);
         S.reputation = clamp(S.reputation + 2, 0, 100);
         S.stats.refactors += 1;
+        pushLog(S, 'out', 'refactor-out', -0.20, { td: S.techDebt });
         S.events.push({ kind: 'refactor' });
       }
     } else {
