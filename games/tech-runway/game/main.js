@@ -222,6 +222,10 @@
       window.GAAudio?.play('coin');
       bark = { actor: 'biz', text: safeT('bark.sales'), until: now + 2200 };
       spawnParticles(980, 460, role('accent'), 12, 'coin');
+    } else if (actionId === 'hire-team') {
+      window.GAAudio?.play('build');
+      bark = { actor: 'cto', text: safeT('canvas.team', { n: S.team }), until: now + 2200 };
+      spawnParticles(672, 470, role('success'), 14);
     } else if (actionId === 'trim-costs') {
       window.GAAudio?.play('warn');
       shakeUntil = FAST ? 0 : now + 200;
@@ -680,6 +684,85 @@
     g.restore();
   }
 
+  function drawSeatedDevAtDesk(cx, cy, deskSize, variant, stepTick, colors) {
+    const { ink, surface, ground, accent, success, mid, night } = colors;
+    const u = Math.max(2, Math.round(deskSize / 32));
+    const bob = (!CALM && !FAST && (stepTick + variant) % 4 === 0) ? -u : 0;
+    const armShift = (!CALM && !FAST && (stepTick + variant) % 2 === 0) ? -u : 0;
+
+    // 1. Draw wooden dual-monitor desk first on the left side of the slot
+    const deskX = cx - u * 4;
+    drawSprite('prop-desk', deskX, cy, deskSize);
+
+    // 2. Seated developer sits in swivel chair at front-right of desk facing screens (completely visible)
+    const px = cx + u * 7;
+    const seatY = cy - u * 7;
+    const py = seatY + bob;
+    const shirts = [success, accent, mid, night];
+    const hairs = [night, ground, ink, accent];
+    const shirt = shirts[variant % shirts.length];
+    const hair = hairs[(variant + 1) % hairs.length];
+
+    g.save();
+    g.strokeStyle = ink;
+    g.lineWidth = Math.max(2, Math.round(u * 0.8));
+
+    // Chair pedestal & base
+    g.fillStyle = ink;
+    g.fillRect(px + u * 1, cy - u * 6, u * 2, u * 5);
+    g.fillRect(px - u * 2, cy - u * 2, u * 8, u * 2);
+
+    // Legs sitting left under desk
+    g.fillStyle = night;
+    g.fillRect(px - u * 5, seatY - u * 2, u * 7, u * 3);
+    g.strokeRect(px - u * 5, seatY - u * 2, u * 7, u * 3);
+    g.fillRect(px - u * 5, seatY + u * 1, u * 3, u * 5);
+    g.strokeRect(px - u * 5, seatY + u * 1, u * 3, u * 5);
+
+    // Swivel chair cushion & backrest (on right behind developer's back)
+    g.fillStyle = mid;
+    g.fillRect(px + u * 3, py - u * 10, u * 4, u * 10);
+    g.strokeRect(px + u * 3, py - u * 10, u * 4, u * 10);
+
+    // Hoodie / sweater torso
+    g.fillStyle = shirt;
+    g.fillRect(px - u * 3, py - u * 9, u * 7, u * 9);
+    g.strokeRect(px - u * 3, py - u * 9, u * 7, u * 9);
+
+    // Head facing left toward the glowing monitors
+    const hy = py - u * 17;
+    g.fillStyle = surface;
+    g.fillRect(px - u * 3, hy, u * 7, u * 7);
+    g.strokeRect(px - u * 3, hy, u * 7, u * 7);
+
+    // Cozy hair / bangs / back of hair
+    g.fillStyle = hair;
+    g.fillRect(px - u * 3, hy - u * 2, u * 8, u * 3);
+    g.fillRect(px + u * 2, hy, u * 3, u * 6);
+
+    // Eyes & accessory looking left
+    g.fillStyle = ink;
+    g.fillRect(px - u * 2, hy + u * 3, u, u * 2);
+    g.fillRect(px, hy + u * 3, u, u * 2);
+    if (variant % 3 === 0) {
+      g.fillStyle = accent;
+      g.fillRect(px - u * 1, hy - u * 3, u * 4, u * 2);
+      g.fillRect(px + u * 1, hy + u * 1, u * 3, u * 4);
+    } else if (variant % 3 === 1) {
+      g.fillStyle = ink;
+      g.fillRect(px - u * 3, hy + u * 2, u * 4, u);
+    }
+
+    // Arm & typing hand reaching left onto keyboard
+    g.fillStyle = shirt;
+    g.fillRect(px - u * 7, py - u * 6 + armShift, u * 5, u * 3);
+    g.strokeRect(px - u * 7, py - u * 6 + armShift, u * 5, u * 3);
+    g.fillStyle = surface;
+    g.fillRect(px - u * 9, py - u * 6 + armShift, u * 2, u * 2);
+    g.strokeRect(px - u * 9, py - u * 6 + armShift, u * 2, u * 2);
+    g.restore();
+  }
+
   function drawStudio(now) {
     const S = K.S;
     const sky = role('sky');
@@ -800,8 +883,21 @@
 
     const squash = (!CALM && !FAST && now < reactUntil) ? 1.07 : 1;
     const burn = R.burnOf(S);
+    const devColors = { ink, surface, ground, accent, success, mid, night };
 
     if (cam.phone) {
+      const phoneDesks = [
+        [555, 515, 78],
+        [768, 515, 78],
+        [612, 476, 72],
+        [732, 476, 72],
+      ];
+      const shownPhone = Math.min(4, S.team);
+      for (let i = 0; i < shownPhone; i++) {
+        const [dx, dy, ds] = phoneDesks[i];
+        drawSeatedDevAtDesk(dx, dy, ds, i, stepTick, devColors);
+      }
+
       drawSprite('prop-kanban', 515, 535, 95);
       drawSprite('prop-ai-core', 595, 575, 86, { bob: S.aiReadiness >= 50 && !CALM ? (stepTick % 2 ? -2 : 0) : 0 });
       drawSprite('prop-server', 755, 535, 110);
@@ -826,20 +922,21 @@
       drawSprite('prop-kanban', 155, 545, 130);
       drawSprite('prop-ai-core', 310, 585, 118, { bob: S.aiReadiness >= 50 && !CALM ? (stepTick % 2 ? -3 : 0) : 0 });
 
-      const deskCount = Math.min(3, Math.max(1, Math.ceil(S.team / 3)));
-      for (let d = 0; d < deskCount; d++) {
-        drawSprite('prop-desk', 495 + d * 175, 515, 112);
-      }
-
-      // Visual headcount pips above studio workstations (each pip = 1 employee)
-      for (let emp = 0; emp < S.team; emp++) {
-        const px = 445 + (emp % 6) * 16;
-        const py = emp < 6 ? 430 : 412;
-        g.fillStyle = emp < 2 ? accent : emp % 2 === 0 ? success : surface;
-        g.fillRect(px, py, 11, 11);
-        g.strokeStyle = ink;
-        g.lineWidth = 2;
-        g.strokeRect(px, py, 11, 11);
+      // 8 workstation slots ordered by clear sightlines between foreground leads
+      const desks = [
+        [550, 516, 94],
+        [768, 516, 94],
+        [485, 462, 84],
+        [855, 462, 84],
+        [608, 462, 84],
+        [734, 462, 84],
+        [412, 476, 84],
+        [912, 476, 84],
+      ];
+      const shown = Math.min(desks.length, S.team);
+      for (let i = 0; i < shown; i++) {
+        const [dx, dy, ds] = desks[i];
+        drawSeatedDevAtDesk(dx, dy, ds, i, stepTick, devColors);
       }
 
       drawSprite('prop-server', 1005, 530, 155);
@@ -862,6 +959,7 @@
         g.fillText(txt, cx, y - 8, w - 8);
         g.restore();
       };
+      if (S.team > desks.length) drawWorldTag(672, 368, `+${S.team - desks.length}`, night);
       const latestProj = (S.portfolio?.projects || []).slice().reverse().find((p) => p.status !== 'done');
       if (latestProj) drawWorldTag(155, 425, safeT(`proj.${latestProj.nameIdx}`), accent);
       if (S.productLevel >= 1) drawWorldTag(1005, 405, safeT('port.saasV', { v: S.productLevel }), success);
