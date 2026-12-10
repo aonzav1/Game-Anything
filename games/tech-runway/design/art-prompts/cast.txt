@@ -1,0 +1,11 @@
+Wide 2:1 landscape 16-bit cozy pixel art character sprite sheet on an invisible 4 columns x 2 rows grid (8 distinct character portraits centered in their own cells with wide generous empty gutters between every cell). All background negative space, including enclosed gaps, MUST be completely flat, solid, pure chroma-key magenta #FF00FF from edge to edge with zero noise, zero gradients, zero grid lines, zero shadows on the floor. Crisp 16-bit pixel art with deep plum outlines #38243a, warm cream #f9ce9e, terracotta #ae4f43, emerald #35614e, copper #d48764. Strictly NO text, NO numbers, NO labels.
+TOP ROW (4 poses of the SAME young woman CTO: dark messy bun hair, round glasses, teal-emerald hoodie, warm skin):
+1. Calm confident smile holding a small pixel laptop.
+2. Excited celebratory fist-pump with bright eyes and big grin.
+3. Stressed and alarmed, both hands on head, pixel sweat drops.
+4. Focused in glowing teal cyber-glasses holding a bright pixel AI spark cube.
+BOTTOM ROW (2 poses of a young male BizDev with short dark hair, mustard-terracotta vest over cream shirt, neck headphones; then 2 poses of a silver-haired older mentor in burgundy cardigan holding a ceramic coffee mug):
+5. BizDev pitching enthusiastically, pointing forward with a folder.
+6. BizDev worried, biting lip, holding clipboard nervously.
+7. Mentor calm, thoughtfully sipping warm steaming coffee mug.
+8. Mentor cheering happily, raising coffee mug with a warm smile.

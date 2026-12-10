@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "ติดตั้งและสร้างเกมตัวอย่างให้หน่อย ฉันอยากจะเรียนรู้เรื่องการบริหารธุรกิจ ขอแบบ Hand-on ให้รู้สึกว่าได้บริหารจริงๆ ขอเป็นบริษัท tech ที่ทั้งผลิต software เองได้ / หาเงินผ่าน product หรือ project based หรือทุนรัฐก็ได้นะ duration ขอเป็นช่วงปี 2022-2026 (2024-2026 นี่น่าจะโดน AI disrupt เกิดขึ้นอาจอิงจากเหตุการณ์จริงได้)",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "duration ขอเป็นช่วงปี 2022-2026",
+      "text": "The game spans 20 quarters from Q1 2022 to Q4 2026, with two management stages (ops then mgmt) per quarter.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["take-project", "keep-steady"],
+        "expect": "s.quarters === 20 && s.quarter === 2 && s.year === 2022 && s.qOfYear === 2 && s.stage === 'ops'"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "หาเงินผ่าน product หรือ project based",
+      "text": "Taking a client project pays an upfront deposit immediately and queues the milestone balance into next quarter's receivables.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["take-project"],
+        "expect": "s.stage === 'mgmt' && s.arNext > 0 && s.cash > 6.0"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "quote": "บริษัท tech ที่ทั้งผลิต software เองได้",
+      "text": "Building own software product advances productProgress and launches SaaS productLevel >= 1 that generates Quarterly Recurring Revenue (QRR).",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["build-product", "keep-steady", "build-product", "keep-steady"],
+        "expect": "s.productLevel >= 1 && s.qrr > 0"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "หรือทุนรัฐก็ได้นะ",
+      "text": "Applying for a government innovation grant incurs proposal prep cost and queues a non-dilutive disbursement that pays out after a 2-quarter lag.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["apply-grant", "keep-steady"],
+        "expect": "s.activeGrant !== null && s.activeGrant.quartersLeft === 1 && s.activeGrant.amount >= 3.0"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "user",
+      "quote": "2024-2026 นี่น่าจะโดน AI disrupt เกิดขึ้นอาจอิงจากเหตุการณ์จริงได้",
+      "text": "From 2024 onward AI disruption rises and compresses legacy project rates, while adopt-ai increases aiReadiness to protect margins.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": ["adopt-ai"],
+        "expect": "s.aiReadiness >= 30 && s.schedule[8].aiDisruption > 0 && s.schedule[12].aiDisruption > s.schedule[8].aiDisruption"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "learning",
+      "text": "Knowledge rules K1-K5 emit honest follow/violate tags on player actions.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [],
+        "expect": "(() => { const g = window.__GA__; const acts = g.legalActions().map(a => a.id); return acts.includes('take-project') && acts.includes('build-product') && acts.includes('apply-grant') && acts.includes('adopt-ai'); })()"
+      }
+    }
+  ]
+}

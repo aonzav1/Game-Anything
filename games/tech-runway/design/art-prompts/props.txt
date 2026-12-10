@@ -1,0 +1,9 @@
+Landscape 3:2 16-bit cozy pixel art prop sprite sheet on an invisible 3 columns x 2 rows grid (6 distinct studio objects centered in their own cells with wide empty gutters between every cell). All background negative space MUST be completely flat, solid, pure chroma-key magenta #FF00FF from edge to edge with zero noise, zero gradients, zero grid lines, zero floor shadows. Crisp 16-bit pixel art with deep plum outlines #38243a, warm cream #f9ce9e, copper wood #d48764, terracotta #ae4f43, emerald #35614e. Strictly NO text, NO letters, NO numbers.
+TOP ROW (left to right):
+1. Wooden studio Kanban project board with colorful pastel sticky notes pinned on it.
+2. Dark slate indie SaaS server rack tower with glowing emerald green LED bars.
+3. Wooden stand holding a cream government grant dossier with red wax seal and wooden rubber stamp.
+BOTTOM ROW (left to right):
+4. Glowing cozy pixel AI workstation cube with floating cyan-teal holographic prism spark.
+5. Sturdy copper-and-steel studio cash vault safe with a small stack of pixel gold coins beside it.
+6. Cozy wooden developer desk with glowing dual pixel monitors, mechanical keyboard, and tiny coffee mug.

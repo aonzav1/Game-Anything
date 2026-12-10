@@ -1,0 +1,218 @@
+{
+  "id": "tech-runway",
+  "title": "Runway 2026",
+  "subtitle": "Lead a tech studio through 2022–2026: balance projects, SaaS, grants, and the AI wave.",
+  "tagline": "20 quarters from Tech Winter to Agentic AI — stay Default Alive.",
+  "domain": "tech-business-management",
+  "knowledgeGoal": "Manage cash runway, transition from linear project outsourcing to scalable recurring software revenue, time government grants across disbursement lags, avoid premature fixed-cost scaling, and invest in AI readiness before 2024–2026 disruption erodes legacy margins.",
+  "genre": "turn-based tech company management sim",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "presentation": "dom",
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "world": {
+    "layout": "spatial"
+  },
+  "life": {
+    "cast": "scene"
+  },
+  "ux": {
+    "consequences": "preview",
+    "numericMeters": true,
+    "turnLimits": true,
+    "loss": "meter"
+  },
+  "playtest": {
+    "episodes": 12,
+    "randomEpisodes": 40,
+    "idleEpisodes": 6,
+    "maxSteps": 120,
+    "minWinSteps": 20,
+    "rollouts": 4,
+    "rolloutDepth": 20
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "th",
+      "en"
+    ],
+    "default": "th",
+    "dir": "game/i18n"
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "coverage": {
+    "content": [
+      "era-2022",
+      "era-2023",
+      "era-2024",
+      "era-2025",
+      "era-2026"
+    ]
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "required": [
+        "quarter",
+        "quarters",
+        "year",
+        "qOfYear",
+        "stage",
+        "cash",
+        "burn",
+        "runway",
+        "qrr",
+        "arNext",
+        "debt",
+        "team",
+        "productLevel",
+        "productProgress",
+        "aiReadiness",
+        "reputation",
+        "techDebt",
+        "morale",
+        "arDelayed",
+        "aiInfraCost",
+        "readiness",
+        "news",
+        "incident",
+        "aiDisruption",
+        "targetProduct",
+        "targetAi",
+        "targetQrrRatio"
+      ],
+      "properties": {
+        "quarter": { "type": "integer", "minimum": 1, "maximum": 21 },
+        "quarters": { "type": "integer", "minimum": 20, "maximum": 20 },
+        "year": { "type": "integer", "minimum": 2022, "maximum": 2026 },
+        "qOfYear": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "stage": { "enum": ["ops", "mgmt"] },
+        "cash": { "type": "number", "minimum": -20, "maximum": 250 },
+        "burn": { "type": "number", "minimum": 0, "maximum": 30 },
+        "runway": { "type": "number", "minimum": 0, "maximum": 20 },
+        "qrr": { "type": "number", "minimum": 0, "maximum": 80 },
+        "arNext": { "type": "number", "minimum": 0, "maximum": 30 },
+        "debt": { "type": "number", "minimum": 0, "maximum": 20 },
+        "team": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "productLevel": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "productProgress": { "type": "number", "minimum": 0, "maximum": 2 },
+        "aiReadiness": { "type": "number", "minimum": 0, "maximum": 100 },
+        "reputation": { "type": "number", "minimum": 0, "maximum": 100 },
+        "techDebt": { "type": "number", "minimum": 0, "maximum": 100 },
+        "morale": { "type": "number", "minimum": 0, "maximum": 100 },
+        "arDelayed": { "type": "number", "minimum": 0, "maximum": 30 },
+        "aiInfraCost": { "type": "number", "minimum": 0, "maximum": 10 },
+        "readiness": { "type": "number", "minimum": 0, "maximum": 100 },
+        "grantLeft": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "grantAmount": { "type": "number", "minimum": 0, "maximum": 10 },
+        "grantCooldown": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "incident": {
+          "enum": [
+            "none",
+            "talent-poach",
+            "scope-creep",
+            "ar-delay",
+            "ai-slop-bug",
+            "llm-breakthrough",
+            "viral-saas",
+            "burnout-quit"
+          ]
+        },
+        "news": {
+          "enum": [
+            "boom-2022",
+            "rate-hike-2022",
+            "chatgpt-2023",
+            "efficiency-2023",
+            "copilot-squeeze-2024",
+            "ai-wrappers-2024",
+            "agentic-wave-2025",
+            "gov-ai-fund-2025",
+            "consolidation-2026",
+            "reckoning-2026"
+          ]
+        },
+        "aiDisruption": { "type": "number", "minimum": 0, "maximum": 1.2 },
+        "targetProduct": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "targetAi": { "type": "number", "minimum": 0, "maximum": 100 },
+        "targetQrrRatio": { "type": "number", "minimum": 0.3, "maximum": 1.2 }
+      }
+    },
+    "actionSpace": {
+      "take-project": {},
+      "build-product": {},
+      "apply-grant": {},
+      "adopt-ai": {},
+      "focus-sales": {},
+      "hold-ops": {},
+      "hire-team": {},
+      "trim-costs": {},
+      "bridge-credit": {},
+      "repay-debt": {},
+      "keep-steady": {}
+    },
+    "tasks": {
+      "splits": {
+        "train": { "from": 100000, "to": 199999 },
+        "heldout": { "from": 400000, "to": 499999 },
+        "showcase": { "from": 700000, "to": 709999 }
+      },
+      "difficulties": [0, 1, 2],
+      "defaultDifficulty": 1
+    },
+    "capabilities": [
+      {
+        "id": "tech-business-transition-2022-2026",
+        "description": "Steer a tech company across 2022-2026 macro shifts: manage cash runway and receivables lag, transition from project outsourcing to recurring SaaS, time non-dilutive grants, avoid premature fixed-cost hiring, and adopt AI before 2024-2026 disruption erodes legacy margins.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [0, 1, 2],
+          "metrics": ["success", "score", "readiness"]
+        },
+        "leakCheck": "Vary future macro jitter, seed, and kernel RNG while keeping the current quarter, company state, and pending receivables/grants fixed."
+      }
+    ]
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "cozy-pixel"
+  },
+  "art": {
+    "line": "gen"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "pixel",
+    "stylisation": "Warm 16-bit cozy pixel art: crisp pixel outlines in deep plum, copper lamp glow, berry evening shadows, nearest-neighbour integer scaling.",
+    "palette": [
+      "#4c2b44",
+      "#f9ce9e",
+      "#38243a",
+      "#ae4f43",
+      "#ffffff",
+      "#9b3546",
+      "#35614e",
+      "#8b4860",
+      "#302033",
+      "#d48764"
+    ],
+    "camera": "Straight-on 3/4 cozy indie studio loft view: panoramic city window at back, financial chalkboard left, SaaS server rack and grant cabinet right, engineers and cast across the warm wooden floor.",
+    "conceit": "Cozy Pixel"
+  }
+}

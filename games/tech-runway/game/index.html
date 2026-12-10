@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="th" data-ga-turn="turn" data-ga-turn-budget="1">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="doc.title">Runway 2026</title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-art-stage>
+  <canvas id="stage" data-ga-world></canvas>
+</div>
+
+<div id="shell">
+  <header id="hud" class="ga-panel" data-ga-hud="critical">
+    <div class="hud-top">
+      <div class="brand">
+        <h1 data-ga-copy="title" data-i18n="title">Runway 2026</h1>
+        <p class="subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p>
+      </div>
+      <div class="hud-right">
+        <button id="ledger-btn" class="ga-button compact-btn" type="button" data-ga-ui="ledger" data-i18n="ledger.btn">งบ</button>
+        <button id="sound" class="ga-button compact-btn" type="button" data-ga-ui="sound" aria-label="Sound"></button>
+        <a id="lang-btn" class="ga-button compact-btn" data-ga-locale-switch href="?lang=en" data-i18n="lang.switch">EN</a>
+        <button id="pause" class="ga-button compact-btn" type="button" data-ga-ui="pause"></button>
+      </div>
+    </div>
+    <p class="goal-line" data-ga-goal id="goal" data-i18n="goal"></p>
+  </header>
+
+  <section id="meters" data-ga-hud="status">
+    <div class="meter ga-hud" id="m-cash" data-ga-meter="cash" data-ga-min="0" data-ga-max="25" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok">
+      <div class="meter-head">
+        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.cash">เงินสด</span>
+        <strong class="meter-val" id="v-cash">6.40M</strong>
+      </div>
+      <div class="meter-sub" id="s-cash"></div>
+      <span class="meter-warn" data-ga-warning data-i18n="warn.cash" hidden>เงินสดใกล้หมด!</span>
+    </div>
+
+    <div class="meter ga-hud" id="m-qrr" data-ga-meter="qrr" data-ga-min="0" data-ga-max="12">
+      <div class="meter-head">
+        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.qrr">รายได้ประจำ</span>
+        <strong class="meter-val" id="v-qrr">0.00M</strong>
+      </div>
+      <div class="meter-sub" id="s-qrr"></div>
+    </div>
+
+    <div class="meter ga-hud" id="m-ai" data-ga-meter="aiReadiness" data-ga-min="0" data-ga-max="100">
+      <div class="meter-head">
+        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.ai">พร้อม AI</span>
+        <strong class="meter-val" id="v-ai">10%</strong>
+      </div>
+      <div class="meter-sub" id="s-ai"></div>
+    </div>
+
+    <div class="meter ga-hud" id="m-rep" data-ga-meter="reputation" data-ga-min="0" data-ga-max="100" data-ga-threshold="0" data-ga-fail="below" data-ga-level="ok">
+      <div class="meter-head">
+        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.rep">ความน่าเชื่อถือ</span>
+        <strong class="meter-val" id="v-rep">68</strong>
+      </div>
+      <div class="meter-sub" id="s-rep"></div>
+      <span class="meter-warn" data-ga-warning data-i18n="warn.rep" hidden>ชื่อเสียงวิกฤต!</span>
+    </div>
+
+    <div class="meter ga-hud" id="m-ready" data-ga-meter="readiness" data-ga-min="0" data-ga-max="100" data-ga-deadline="quarter" data-ga-due="21" data-ga-deadline-display="last-turn" data-ga-target="100" aria-describedby="hud-clock" data-ga-level="ok">
+      <div class="meter-head">
+        <span class="meter-lbl" data-ga-meter-label data-i18n="meter.readiness">ความพร้อม 2026</span>
+        <strong class="meter-val" id="v-ready">6/100</strong>
+      </div>
+      <div class="meter-sub" id="s-ready"></div>
+      <span class="meter-warn" data-ga-warning data-i18n="warn.readiness" hidden>ใกล้เส้นตาย 2026!</span>
+    </div>
+  </section>
+
+  <section id="ticker" class="ga-toast" data-ga-feedback role="status" aria-live="polite">
+    <div class="ticker-news">
+      <strong id="news-title"></strong>
+      <span id="incident-pill" class="incident-pill" hidden></span>
+      <span id="news-body"></span>
+    </div>
+    <div id="pnl-line" class="ticker-pnl"></div>
+  </section>
+
+  <div id="stage-spacer" aria-hidden="true"></div>
+
+  <footer id="deck">
+    <div class="deck-head">
+      <span id="stage-badge" class="stage-pill"></span>
+      <span id="ops-chips" class="chips ga-hud"></span>
+      <span id="hud-clock" class="clock-pill">Q1 2022 · 1/20</span>
+    </div>
+    <div id="actions" class="action-grid"></div>
+  </footer>
+</div>
+
+<section id="ledger-modal" hidden role="dialog" aria-modal="true">
+  <div class="ledger-card ga-card">
+    <div class="ledger-head">
+      <h2 data-i18n="ledger.title">งบการเงินและสุขภาพทีม</h2>
+      <button id="ledger-close" class="ga-button compact-btn" type="button" data-i18n="ledger.close">ปิดหน้าต่าง</button>
+    </div>
+    <p id="l-news" class="ledger-story"></p>
+    <p id="l-incident" class="cause-box"></p>
+    <div class="ledger-cols">
+      <div class="ledger-block">
+        <h3 data-i18n="ledger.costs">ค่าใช้จ่ายต่อไตรมาส</h3>
+        <ul id="l-costs" class="ledger-list"></ul>
+      </div>
+      <div class="ledger-block">
+        <h3 data-i18n="ledger.pipeline">กระแสเงินสดรอเข้า</h3>
+        <ul id="l-pipeline" class="ledger-list"></ul>
+        <h3 data-i18n="ledger.teamHealth">สุขภาพทีมและเทคโนโลยี</h3>
+        <ul id="l-health" class="ledger-list"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="result-card ga-card">
+    <h2 id="result-head"></h2>
+    <div id="result-arch" class="archetype-box">
+      <strong id="arch-name"></strong>
+      <p id="arch-desc"></p>
+    </div>
+    <p id="result-cause" class="cause-box" data-ga-cause></p>
+    <p id="result-grade" class="grade-line"></p>
+    <p id="result-stats" class="stats-line"></p>
+    <ul id="result-debrief" class="debrief-list"></ul>
+    <section data-ga-history-container hidden></section>
+    <div class="result-actions">
+      <button id="again" class="ga-button" data-primary type="button" data-ga-restart data-ga-ui="restart" data-i18n="end.again">บริหารรอบใหม่</button>
+    </div>
+  </div>
+</section>
+
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

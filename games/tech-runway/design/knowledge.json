@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "player": "Learners exploring practical tech business management across 2022-2026 market shifts.",
+  "goal": "Keep cash runway positive through 2022-2026, transition from linear project outsourcing to recurring SaaS revenue, use non-dilutive government grants with awareness of reimbursement lags, scale fixed payroll cautiously, and invest in AI readiness before 2024-2026 disruption.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Cash is oxygen ('Default Alive'): a company with strong project bookings or pending grants still goes bankrupt if cash hits zero before receivables clear, so protect runway and maintain a liquidity buffer.",
+      "source": "Paul Graham (2015), 'Default Alive or Default Dead?' (Y Combinator essays: compare expenses vs revenue growth to avoid running out of cash before reaching profitability) · https://paulgraham.com/aord.html",
+      "boundary": "simplified",
+      "boundaryNote": "Quarterly cash flows settle cleanly at quarter close; receivables pay 100% after one quarter with zero bad-debt default unless the company runs out of cash first. Currency is normalized to millions (M).",
+      "misconception": "Revenue on paper (bookings or pending receivables) means the company is safe, so spend cash aggressively even when runway drops below one quarter.",
+      "misconceptionSource": "Design hypothesis; standard working-capital management distinguishes accrued bookings/receivables from cash on hand.",
+      "dependsOn": [],
+      "mechanic": "take-project pays 40% upfront and queues 60% into next quarter's receivables (arNext). Spending on R&D, AI, hiring, or debt repayment when cash < burn * 1.1 risks cash <= 0 at quarter close.",
+      "verification": "game/rules.js tags(): taking high-cash-burn actions or ignoring bridge-credit when cash < burn * 1.05 is K1:violate; stabilizing cash via take-project, trim-costs, or bridge-credit when cash is tight is K1:follow.",
+      "jurisdiction": "General software startup finance, fictional studio",
+      "asOf": "2026-12-10"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Hybrid business model transition: linear project-based outsourcing funds early survival, while developing an owned software product (SaaS) requires upfront R&D spend before compounding high-margin Quarterly Recurring Revenue (QRR).",
+      "source": "SaaS Capital / Bessemer Venture Partners, 'State of the Cloud' & unit economics of recurring software vs services gross margin (services scale linearly with headcount while SaaS compounds recurring revenue) · https://www.bvp.com/atlas/state-of-the-cloud-2023",
+      "boundary": "simplified",
+      "boundaryNote": "Project fees scale linearly with team size and market demand, whereas own software unlocks discrete product versions (v1..v4) that add base QRR and enable focus-sales compounding.",
+      "misconception": "Stick solely to profitable client projects forever and skip building own software IP, or build product endlessly without selling or funding runway.",
+      "misconceptionSource": "Design hypothesis; pure outsourcing suffers margin compression when 2024-2026 AI tools commoditize routine coding.",
+      "dependsOn": ["K1"],
+      "mechanic": "build-product advances productProgress toward SaaS versions v1-v4, lifting recurring QRR; focus-sales compounds QRR once launched. Relying purely on take-project fails the QRR sustainability target by Q4 2026.",
+      "verification": "game/rules.js tags(): investing in build-product or focus-sales while runway is healthy and QRR is below target is K2:follow; repeatedly taking projects after QRR is still below target with ample cash (> 2.2 * burn) is K2:violate.",
+      "jurisdiction": "Tech services & SaaS firms, 2022-2026",
+      "asOf": "2026-12-10"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Non-dilutive government innovation grants provide zero-equity R&D funding, but carry a multi-quarter reimbursement lag and compliance criteria (reputation and technical quality), so apply early when solvent—not as an emergency cash rescue.",
+      "source": "OECD / National Innovation Agency grant frameworks (R&D grants and innovation vouchers reimburse milestone-verified work with disbursement lags and eligibility audits) · https://www.oecd.org/en/topics/sub-issues/research-and-development-tax-incentives-and-grants.html",
+      "boundary": "simplified",
+      "boundaryNote": "Grants cost 0.35M proposal prep and disburse after a 2-quarter lag if reputation >= 45 and techDebt < 70 at maturity; otherwise the milestone audit fails.",
+      "misconception": "Apply for a government grant only when cash is nearly exhausted or while quality/reputation is below compliance thresholds.",
+      "misconceptionSource": "Design hypothesis reflecting real-world grant reimbursement delays and audit clawback/rejection risk.",
+      "dependsOn": ["K1"],
+      "mechanic": "apply-grant queues activeGrant with quartersLeft = 2. Applying with strong buffer and clean compliance earns +3.0M to +4.4M cash; applying in a cash crunch drains 0.35M immediately with no payout for two quarters.",
+      "verification": "game/rules.js tags(): apply-grant when cash >= burn * 1.4 and compliance passes is K3:follow; apply-grant when cash < burn * 1.1 or compliance fails (reputation < 45 or techDebt >= 70) is K3:violate.",
+      "jurisdiction": "Public innovation R&D grant mechanics",
+      "asOf": "2026-12-10"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Avoid premature scaling: adding headcount permanently increases quarterly fixed payroll burn, so expand the team only when recurring revenue or cash reserves comfortably support the higher fixed cost base.",
+      "source": "Startup Genome Report / Marmer et al., 'Premature Scaling' (70%+ of startups that scale headcount and fixed burn ahead of validated recurring revenue run out of runway) · https://startupgenome.com/",
+      "boundary": "simplified",
+      "boundaryNote": "hire-team adds 2 engineers at +0.70M/quarter fixed payroll immediately; trim-costs reduces 1 seat at a reputation penalty (-5).",
+      "misconception": "More engineers always mean faster delivery and higher profit, even when recurring revenue covers less than half of payroll.",
+      "misconceptionSource": "Design hypothesis; fixed payroll multiplies downside during Tech Winter and AI fee compression.",
+      "dependsOn": ["K1", "K2"],
+      "mechanic": "hire-team raises burn permanently; hiring before QRR covers >= 75% of burn and cash >= 2.2 * burn stretches runway thin, while trim-costs during a crunch preserves survival.",
+      "verification": "game/rules.js tags(): hire-team when qrr < 0.75 * burn or cash < 2.2 * burn is K4:violate; hire-team when Default Alive or trim-costs when runway < 1.5 quarters is K4:follow.",
+      "jurisdiction": "Software studio cost structure",
+      "asOf": "2026-12-10"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Adapt proactively to technological disruption (the 2024-2026 AI coding and agentic wave): AI tools commoditize legacy outsourcing and raise churn on unadapted products, while investing in AI readiness restores margins and boosts product value.",
+      "source": "Stanford HAI AI Index Report 2024-2025 & GitHub/McKinsey developer productivity studies (generative AI coding assistants and agentic workflows rapidly shift software delivery economics and customer expectations in 2023-2026) · https://aiindex.stanford.edu/",
+      "boundary": "simplified",
+      "boundaryNote": "AI disruption starts rising in 2024 (0.35 -> 1.00 by 2026). Studios with aiReadiness < 50 suffer up to 48% outsourcing margin squeeze and elevated SaaS churn; studios with aiReadiness >= 50 gain a productivity & pricing premium.",
+      "misconception": "Ignore AI tooling because current client contracts are still paying, waiting until 2025 price wars force reactive cuts.",
+      "misconceptionSource": "Design hypothesis grounded in 2023-2026 generative & agentic AI adoption cycle.",
+      "dependsOn": ["K2"],
+      "mechanic": "adopt-ai raises aiReadiness by +25 and cuts techDebt by 4. Once aiDisruption >= 0.35 (2024+), low aiReadiness severely penalizes project fees and erodes QRR via churn.",
+      "verification": "game/rules.js tags(): adopt-ai from 2023 onward when aiReadiness < targetAi is K5:follow; taking legacy projects or skipping adopt-ai during 2024-2026 while aiReadiness < 50 and cash >= burn * 1.4 is K5:violate.",
+      "jurisdiction": "Global tech industry 2022-2026",
+      "asOf": "2026-12-10"
+    }
+  ]
+}

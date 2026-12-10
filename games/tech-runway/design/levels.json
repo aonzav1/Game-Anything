@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "sessionMinutes": 8,
+  "beats": [
+    {
+      "id": "era-2022",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": ["K1", "K2"],
+      "newConcepts": ["Cash runway & AR lag", "Projects vs SaaS R&D"],
+      "goal": "Survive the 2022 rate-hike Tech Winter while starting your first software product."
+    },
+    {
+      "id": "era-2023",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": ["K1", "K2", "K3", "K4"],
+      "newConcepts": ["Government R&D grant lag", "Fixed-cost discipline"],
+      "goal": "Scale recurring SaaS revenue cautiously and begin AI readiness as GPT-4 arrives."
+    },
+    {
+      "id": "era-2024",
+      "kind": "twist",
+      "intendedDifficulty": 3,
+      "rules": ["K2", "K4", "K5"],
+      "newConcepts": ["AI coding squeeze", "Legacy SaaS churn"],
+      "goal": "Defend margins and retention as AI coding tools squeeze routine outsourcing."
+    },
+    {
+      "id": "era-2025",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": ["K1", "K3", "K5"],
+      "newConcepts": ["Agentic price war", "National AI grant wave"],
+      "goal": "Capture AI innovation grants and push AI-native SaaS past operating burn."
+    },
+    {
+      "id": "era-2026",
+      "kind": "climax",
+      "intendedDifficulty": 5,
+      "rules": ["K1", "K2", "K4", "K5"],
+      "newConcepts": ["Enterprise consolidation", "Default Alive audit"],
+      "goal": "Finish Q4 2026 Default Alive with AI-ready SaaS, positive cash, and strong reputation."
+    }
+  ]
+}
