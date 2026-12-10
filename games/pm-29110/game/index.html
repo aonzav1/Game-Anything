@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="th" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PM Quest 29110</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Level map -->
+<section id="map" class="screen">
+  <header class="map-head">
+    <div class="logo">🧭</div>
+    <div>
+      <h1>PM Quest <span class="iso-tag">ISO/IEC 29110</span></h1>
+      <p class="tagline">คุณคือ PM • พาโครงการไปถึงเส้นชัย 🏁</p>
+    </div>
+  </header>
+  <div class="legend">
+    <span class="lg pm1">PM.1 วางแผน</span>
+    <span class="lg pm2">PM.2 ดำเนินการ</span>
+    <span class="lg pm3">PM.3 ควบคุม</span>
+    <span class="lg pm4">PM.4 ปิดโครงการ</span>
+  </div>
+  <div id="path" class="path"></div>
+</section>
+
+<!-- Play -->
+<section id="play" class="screen" hidden>
+  <header class="topbar">
+    <button id="back" class="icon-btn" type="button" aria-label="กลับแผนที่">🗺️</button>
+    <div class="lvl-title"><span id="lvl-icon"></span> <b id="lvl-name"></b> <span id="lvl-iso" class="chip"></span></div>
+    <div id="timeline" class="timeline" aria-label="สัปดาห์"></div>
+    <div id="ap" class="ap" aria-label="แต้มการกระทำ"></div>
+  </header>
+
+  <main class="board">
+    <div class="tiles">
+      <div class="tile t-work">
+        <div class="t-head"><span class="t-ico">📦</span><span>งาน</span><b id="v-work"></b></div>
+        <div class="bar"><div id="b-work" class="fill"></div><div id="b-backup" class="mark" title="สำรองไว้"></div></div>
+        <div id="s-work" class="t-sub"></div>
+      </div>
+      <div class="tile t-bug">
+        <div class="t-head"><span class="t-ico">🐞</span><span>บั๊กที่รู้</span><b id="v-bug"></b></div>
+        <div id="bugs" class="bugs"></div>
+        <div id="fog" class="fog" hidden><span>🌫️</span><b id="fog-txt"></b></div>
+      </div>
+      <div class="tile t-trust">
+        <div class="t-head"><span class="t-ico">❤️</span><span>ความเชื่อใจ</span><b id="v-trust"></b></div>
+        <div class="bar"><div id="b-trust" class="fill"></div><div id="b-min" class="mark min"></div></div>
+        <div id="s-trust" class="t-sub"></div>
+      </div>
+      <div class="tile t-team">
+        <div class="t-head"><span class="t-ico">🚀</span><span>ทีม</span><b id="v-vel"></b></div>
+        <div id="team" class="team"></div>
+        <div id="s-team" class="t-sub"></div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="customer">
+        <div class="cust-face" id="cust-face">👩‍💼</div>
+        <div id="bubble" class="bubble"></div>
+      </div>
+      <div class="risks">
+        <div class="side-h">⛈️ ความเสี่ยง</div>
+        <div id="risks"></div>
+      </div>
+      <div class="folder">
+        <div class="side-h">📁 แฟ้มโครงการ</div>
+        <div id="artifacts" class="artifacts"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <footer class="hand-wrap">
+    <div id="hint" class="hint"></div>
+    <div class="hand-row">
+      <div id="hand" class="hand"></div>
+      <button id="endweek" class="end-btn" type="button">จบสัปดาห์ ▶</button>
+    </div>
+  </footer>
+</section>
+
+<!-- Modal (brief / news / result) -->
+<div id="modal" class="modal" hidden>
+  <div class="card-modal" id="modal-body"></div>
+</div>
+
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="text.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "id": "pm-29110",
+  "title": "PM Quest 29110",
+  "subtitle": "เป็น PM พาโครงการซอฟต์แวร์ผ่าน 7 ด่าน ตามมาตรฐาน ISO/IEC 29110",
+  "tagline": "วางแผน ติดตาม รับมือ CR ความเสี่ยง และปิดโครงการ — รวมเหตุการณ์ AI จริง พ.ย. 2026",
+  "domain": "software-project-management",
+  "knowledgeGoal": "Apply the ISO/IEC 29110 Basic Profile Project Management process (PM.1 planning with customer-accepted plan and identified risks, PM.2 execution with analysed change requests, meetings and repository backup, PM.3 assessment and control with progress tracking and correction, PM.4 closure with customer acceptance) including responses to real Q4 2026 AI events.",
+  "genre": "turn-based project management card sim",
+  "minutes": 15,
+  "entry": "game/index.html",
+  "viewport": { "width": 1280, "height": 800 },
+  "platforms": ["desktop", "phone"],
+  "orientation": "any",
+  "presentation": "dom",
+  "engine": "plain",
+  "version": "0.1.0",
+  "i18n": { "locales": ["th"], "default": "th" },
+  "claims": { "knowledge": true, "agents": false }
+}
