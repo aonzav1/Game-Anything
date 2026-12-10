@@ -207,3 +207,33 @@ button:disabled { cursor: default; }
 
 /* The kernel's run-history panel would cover the end-week button; stars on the map carry progress instead. */
 [data-ga-run-history] { display: none !important; }
+
+/* ---------- Surprises, budget, recap ---------- */
+.budget-pill { margin-left: auto; background: #fef9c3; color: #854d0e; font-weight: 900; padding: 6px 12px; border-radius: 999px; font-size: 1.05rem; box-shadow: 0 3px 0 #f2e08a; }
+.budget-pill.low { background: #ffe4e6; color: #be123c; box-shadow: 0 3px 0 #fecdd3; animation: pulse 1.2s infinite; }
+.timeline { margin-left: 0; }
+.b-stats .surprise { background: #fff1f2; color: #be123c; }
+.modchip { display: inline-block; background: #fff7ed; color: #c2410c; border-radius: 999px; padding: 0 8px; font-weight: 800; }
+.evbox .ev-tag { display: inline-block; background: #fde68a; color: #92400e; font-weight: 900; border-radius: 999px; padding: 4px 14px; animation: shake .5s; }
+.ev-sub { color: #6b7090; font-weight: 600; }
+.ev-ask { margin-top: 12px; font-weight: 800; color: #be123c; }
+.m-btns.col { flex-direction: column; align-items: stretch; }
+.m-btn.ev-opt { background: #f8fafc; box-shadow: 0 5px 0 #d6d8e4; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border: 3px solid transparent; }
+.m-btn.ev-opt:hover, .m-btn.ev-opt:focus-visible { border-color: var(--pm1); background: #eff6ff; outline: none; }
+.echips { display: flex; flex-wrap: wrap; gap: 6px; }
+.echip { font-size: .85rem; font-weight: 700; background: #fff; border-radius: 999px; padding: 2px 10px; border: 1px solid #e2e4ee; }
+.echip.dice { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+.ev-chosen { font-size: 1.1rem; margin: 6px 0 10px; }
+.luck { font-size: 1.15rem; font-weight: 800; border-radius: 14px; padding: 12px; background: #f6f7fb; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.luck.good { background: #dcfce7; color: #166534; animation: pop .4s; }
+.luck.bad { background: #ffe4e6; color: #9f1239; animation: shake .5s; }
+.iso-tip { margin-top: 12px; background: #eef2ff; color: #3730a3; border-radius: 14px; padding: 10px 14px; text-align: left; font-weight: 600; }
+.recap { text-align: left; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.recap-row { display: flex; gap: 10px; background: #f8fafc; border-radius: 14px; padding: 8px 10px; }
+.rc-ico { font-size: 1.8rem; }
+.rc-pick { font-weight: 800; color: var(--pm1); }
+.rc-iso { font-size: .82rem; color: #6b7090; }
+.rk { border-radius: 999px; padding: 0 6px; font-size: .85rem; }
+.rk.good { background: #dcfce7; } .rk.bad { background: #ffe4e6; }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes pulse { 50% { transform: scale(1.06); } }

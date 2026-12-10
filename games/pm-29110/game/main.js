@@ -52,10 +52,10 @@
   }
 
   // ---------- Modal ----------
-  function modal(html, buttons) {
+  function modal(html, buttons, layout) {
     const body = $('modal-body');
     body.innerHTML = html;
-    const row = el('div', 'm-btns');
+    const row = el('div', 'm-btns' + (layout === 'col' ? ' col' : ''));
     for (const b of buttons) {
       const btn = el('button', 'm-btn ' + (b.cls || ''), b.label);
       btn.type = 'button';
@@ -86,7 +86,8 @@
         <div class="b-row">🎯 ${tx.goal}</div>
         <div class="b-row">💡 ${tx.learn}</div>
         <div class="b-stats">
-          <span>⏱ ${lv.weeks} สัปดาห์</span><span>📦 ${lv.scope} งาน</span><span>❤️ ≥ ${lv.minTrust}</span><span>⚡ ${R.AP}/สัปดาห์</span>
+          <span>⏱ ${lv.weeks} สัปดาห์</span><span>📦 ${lv.scope} งาน</span><span>❤️ ≥ ${lv.minTrust}</span><span>⚡ ${R.AP}/สัปดาห์</span><span>💰 ${lv.weeks * R.BURN + (lv.margin ?? 25)}k</span>
+          ${lv.events ? `<span class="surprise">🎲 เหตุไม่คาดฝัน ×${lv.events}</span>` : ''}
         </div>
         ${fresh.length || extras.length ? `<div class="b-new"><span>✨ การ์ดใหม่</span>${fresh.map((c) => `<span class="mini ${T.cards[c].p}">${T.cards[c].ico} ${T.cards[c].name}</span>`).join('')}${extras.join('')}</div>` : ''}
       </div>`,
@@ -122,6 +123,12 @@
       const d = el('span', 'wk' + (w < S.week ? ' past' : w === S.week ? ' now' : '') + (w > lv.weeks ? ' extra' : ''), w === S.weeks ? '🏁' : String(w));
       tl.append(d);
     }
+    // Budget
+    const runway = Math.floor(S.budget / R.BURN);
+    const bp = $('budget');
+    bp.textContent = `💰 ${S.budget}k`;
+    bp.className = 'budget-pill' + (runway < S.weeks - S.week + 1 ? ' low' : '');
+    bp.title = `งบเหลือพอ ${runway} สัปดาห์ • ใช้สัปดาห์ละ ${R.BURN}k`;
     // AP
     $('ap').innerHTML = Array.from({ length: R.AP }, (_, k) => `<span class="pip ${k < S.ap ? 'on' : ''}">⚡</span>`).join('');
 
@@ -169,6 +176,11 @@
       : S.leave > 0 ? '<span class="bad">🧳 ขาดคน</span>'
       : lv.ai && !S.policy ? '<span class="warn">🤖 AI อนุมัติทุกอย่าง</span>'
       : '<span class="ok">✅ เดินตามแผน</span>';
+    if (S.mods.length) {
+      const v2 = S.mods.reduce((a, m) => a + m.vel, 0);
+      const d2 = S.mods.some((m) => m.defect > 0);
+      $('s-team').innerHTML += ` <span class="modchip">🎲 ${v2 > 0 ? '🚀+' + v2 : v2 < 0 ? '🚀' + v2 : ''}${d2 ? ' 🐞↑' : ''}</span>`;
+    }
 
     // Customer
     $('cust-face').textContent = tr >= 75 ? '😄' : tr >= lv.minTrust ? '🙂' : tr >= 40 ? '😟' : '😠';
@@ -280,10 +292,58 @@
     hoverTip = '';
     const S = K.S;
     render();
-    if (S.week !== before && S.report) weekToast(S.report);
-    const newsEv = S.report && S.report.events.find((e) => e.id.startsWith('news-'));
-    if (S.outcome !== 'playing') setTimeout(result, 450);
-    else if (newsEv && S.week !== before) setTimeout(() => news(newsEv.id.slice(5)), 300);
+    const steps = [];
+    if (id.startsWith('ev:')) steps.push((next) => answerModal(next));
+    if (S.week !== before && S.report) {
+      weekToast(S.report);
+      const newsEv = S.report.events.find((e) => e.id.startsWith('news-'));
+      if (newsEv) steps.push((next) => setTimeout(() => news(newsEv.id.slice(5), next), 300));
+    }
+    if (S.event && S.outcome === 'playing') steps.push(() => setTimeout(eventModal, 350));
+    if (S.outcome !== 'playing') steps.push(() => setTimeout(result, 450));
+    const go = (i) => { if (i < steps.length) steps[i](() => go(i + 1)); };
+    go(0);
+  }
+
+  function chipsHtml(list) { return list.map((c) => `<span class="echip${c.startsWith('🎲') ? ' dice' : ''}">${c}</span>`).join(''); }
+
+  function eventModal() {
+    const S = K.S;
+    if (!S.event) return;
+    const e = T.events[S.event.id];
+    const opts = R.EVENTS[S.event.id].opts;
+    modal(`
+      <div class="evbox">
+        <div class="ev-tag">⚡ เรื่องไม่คาดฝัน • สัปดาห์ ${S.week}</div>
+        <div class="b-ico">${e.ico}</div>
+        <h2>${e.title}</h2>
+        <div class="ev-sub">${e.sub}</div>
+        <div class="ev-ask">ต้องตัดสินใจตอนนี้ — คุณจะ…</div>
+      </div>`,
+    opts.map((o) => ({
+      label: `<b>${e.opts[o.id].label}</b><span class="echips">${chipsHtml(e.opts[o.id].chips)}</span>`,
+      cls: 'ev-opt',
+      go: () => act('ev:' + o.id),
+    })), 'col');
+  }
+
+  function answerModal(next) {
+    const S = K.S;
+    const a = S.lastAnswer;
+    if (!a) return next();
+    const e = T.events[a.ev];
+    const o = e.opts[a.opt];
+    let out = '';
+    if (a.luck === true && o.good) out = `<div class="luck good">🎲 ✅ ${o.good}</div>`;
+    else if (a.luck === false && o.bad) out = `<div class="luck bad">🎲 ❌ ${o.bad}${a.lost ? ` (📦 −${a.lost})` : ''}</div>`;
+    else out = `<div class="luck">${chipsHtml(o.chips)}</div>`;
+    modal(`
+      <div class="evbox">
+        <div class="b-ico">${e.ico}</div>
+        <div class="ev-chosen">คุณเลือก: <b>${o.label}</b></div>
+        ${out}
+        <div class="iso-tip">💡 <b>ISO 29110</b> ${e.iso}</div>
+      </div>`, [{ label: 'ไปต่อ ▶', cls: 'go', go: next }]);
   }
 
   function weekToast(rep) {
@@ -295,6 +355,8 @@
       else if (e.id === 'leave-safe') chips.push('<span class="tc good">🛡️ คนลาออก แต่ถ่ายทอดงานไว้แล้ว</span>');
       else if (e.id === 'creep') chips.push(`<span class="tc bad">🌱 ทีมแอบทำ CR เอง: งาน +${e.size} ไม่ได้เวลาเพิ่ม!</span>`);
       else if (e.id === 'cr-new') chips.push('<span class="tc warn">🔁 ลูกค้าส่ง CR มา</span>');
+      else if (e.id === 'slip') chips.push('<span class="tc warn">📉 งานยากกว่าที่ประเมิน −1 📦</span>');
+      else if (e.id === 'surprise') chips.push('<span class="tc warn">⚡ มีเรื่องด่วน!</span>');
       else if (e.id === 'blocked-waste') chips.push('<span class="tc bad">⛔ เสียแรงกับฟีเจอร์ต้องห้าม −1</span>');
     }
     const t = $('toast');
@@ -304,16 +366,17 @@
     t.classList.add('show');
   }
 
-  function news(id) {
+  function news(id, next) {
     const n = T.news[id];
     modal(`<div class="newsbox"><div class="b-ico">${n.ico}</div><div class="real-banner">📰 <b>เหตุการณ์จริง</b> ${n.title}</div>
-      <h2>${n.body}</h2><div class="b-row big">${n.effect}</div></div>`, [{ label: 'รับทราบ', cls: 'go' }]);
+      <h2>${n.body}</h2><div class="b-row big">${n.effect}</div></div>`, [{ label: 'รับทราบ', cls: 'go', go: next }]);
   }
 
   function lessonFor(S) {
     const lv = R.LEVELS[S.level];
     const r = S.result;
     const tips = [];
+    if (r.reason === 'budget') tips.push('💰 งบหมด — ทางเลือกที่ “ใช้เงินแก้” สะสมเร็ว ลองแลกด้วยเวลา/ขอบเขตผ่าน CR');
     if (r.reason === 'violation') tips.push('✂️ เมื่อกติกาภายนอกเปลี่ยน ต้องยื่น CR ปรับขอบเขต ก่อนส่งมอบ');
     if (!S.agreed) tips.push('🤝 ให้ลูกค้ารับแผนก่อน ทีมจึงเต็มสปีด');
     if (S.creep > 0) tips.push('🔎 CR ที่ปล่อยไว้กลายเป็นงานงอก — วิเคราะห์แล้วตกลงเวลาเพิ่ม');
@@ -333,7 +396,14 @@
     const tx = T.levels[S.level];
     const won = S.outcome === 'won';
     if (won && r.stars > (stars[S.level] || 0)) { stars[S.level] = r.stars; saveStars(); }
-    const head = won ? '🏅 ลูกค้าตรวจรับแล้ว!' : r.reason === 'late' ? '⏰ เลยกำหนดส่ง' : r.reason === 'violation' ? '⛔ ผิดกติกาสายการบิน' : '😠 ลูกค้าไม่ตรวจรับ';
+    const head = won ? '🏅 ลูกค้าตรวจรับแล้ว!' : r.reason === 'late' ? '⏰ เลยกำหนดส่ง' : r.reason === 'budget' ? '💸 งบโครงการหมด' : r.reason === 'violation' ? '⛔ ผิดกติกาสายการบิน' : '😠 ลูกค้าไม่ตรวจรับ';
+    const recap = S.history.map((h) => {
+      const e = T.events[h.ev];
+      const o = e.opts[h.opt];
+      const luck = h.luck === true ? '<span class="rk good">🎲✅</span>' : h.luck === false ? '<span class="rk bad">🎲❌</span>' : '';
+      return `<div class="recap-row"><span class="rc-ico">${e.ico}</span><div class="rc-body"><div><b>สัปดาห์ ${h.week}</b> ${e.title}</div>
+        <div class="rc-pick">➜ ${o.label} ${luck}</div><div class="rc-iso">💡 ${e.iso}</div></div></div>`;
+    }).join('');
     const found = r.reason === 'late' ? '' : `<span>${r.defects ? `🐞 ลูกค้าเจอบั๊ก ${r.defects}` : '✨ ไม่มีบั๊ก'}</span>`;
     const arts = S.artifacts.map((a) => `<span class="art">${T.artifacts[a][0]}<small>${T.artifacts[a][1]}</small></span>`).join('');
     const next = S.level + 1 < R.LEVELS.length;
@@ -344,8 +414,9 @@
       <div class="res ${won ? 'win' : 'lose'}">
         <div class="stars">${'★'.repeat(r.stars)}<i>${'★'.repeat(3 - r.stars)}</i></div>
         <h2>${head}</h2>
-        <div class="b-stats"><span>❤️ ${r.trust}/${lv.minTrust}</span>${found}<span>📦 ${S.done}/${S.scope}</span><span>⏱ ${Math.min(S.week, S.weeks)}/${S.weeks}</span></div>
+        <div class="b-stats"><span>❤️ ${r.trust}/${lv.minTrust}</span>${found}<span>💰 ${S.budget}k</span><span>📦 ${S.done}/${S.scope}</span><span>⏱ ${Math.min(S.week, S.weeks)}/${S.weeks}</span></div>
         <div class="lesson">${won ? `💡 ${tx.win}` : lessonFor(S).map((x) => `<div>${x}</div>`).join('')}</div>
+        ${recap ? `<div class="side-h">🧭 เรื่องไม่คาดฝัน & วิธีรับมือของเรา</div><div class="recap">${recap}</div>` : ''}
         <div class="side-h">📁 เอกสารที่สร้าง (Work Products)</div>
         <div class="artifacts">${arts || '<span class="muted">—</span>'}</div>
       </div>`, buttons);
